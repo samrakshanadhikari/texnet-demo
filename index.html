@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TEX-NET · Demo</title>
+<meta name="description" content="TEX-NET: a campus network with an ML-ranked feed, built as microservices on Kubernetes. Demo video and live app.">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #f5efe6; color: #2b1a1a; font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif; line-height: 1.55; }
+  header { background: #4f1016; color: #f5efe6; padding: 40px 24px 36px; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  .kicker { color: #e8c98f; font-weight: 800; letter-spacing: .14em; font-size: 13px; text-transform: uppercase; }
+  h1 { font-size: clamp(40px, 7vw, 64px); font-weight: 900; letter-spacing: -.01em; margin: 6px 0 10px; }
+  header p { font-size: 19px; max-width: 760px; color: #f3e6d6; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip { border: 1px solid #c9a46a; color: #f5efe6; border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 600; }
+  main { padding: 32px 24px 56px; }
+  video { width: 100%; border-radius: 14px; box-shadow: 0 10px 40px rgba(79,16,22,.25); background: #000; display: block; }
+  .card { background: #fff; border: 2px solid #4f1016; border-radius: 14px; padding: 22px 26px; margin-top: 26px; }
+  h2 { color: #4f1016; font-size: 24px; margin-bottom: 10px; }
+  ul { padding-left: 20px; }
+  li { margin: 6px 0; }
+  .live { background: #4f1016; color: #f5efe6; border-color: #4f1016; }
+  .live h2 { color: #f5efe6; }
+  .live .soon { color: #e8c98f; font-weight: 700; }
+  .btn { display: inline-block; background: #c9a46a; color: #2b1a1a; font-weight: 800; padding: 12px 22px; border-radius: 10px; text-decoration: none; margin-top: 10px; }
+  code { font-family: Menlo, monospace; background: #f5efe6; color: #4f1016; padding: 1px 6px; border-radius: 5px; }
+  .live code { background: rgba(255,255,255,.12); color: #fff; }
+  footer { text-align: center; color: #6b5757; font-size: 14px; padding: 0 24px 40px; }
+  a { color: #4f1016; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">Texas State · CS 3398 · team project</div>
+    <h1>TEX-NET</h1>
+    <p>A campus network where students find research, events and career opportunities, connect, and chat.
+       The home feed is ranked by machine learning.</p>
+    <div class="chips">
+      <span class="chip">5 microservices</span><span class="chip">ML-ranked feed</span>
+      <span class="chip">PostgreSQL + pgvector</span><span class="chip">FastAPI · React</span>
+      <span class="chip">Docker · Kubernetes (GKE)</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <video controls preload="metadata" playsinline poster="poster.jpg">
+    <source src="TEX-NET-demo.mp4" type="video/mp4">
+    Your browser can't play this video. <a href="TEX-NET-demo.mp4">Download it</a>.
+  </video>
+
+  <!-- LIVE DEMO: when the server is up, replace this card's paragraph with:
+  <p>Log in with <code>texnet.demo.student@txstate.edu</code> / <code>TexNetDemo#2026</code>.
+     For live chat, open a private window as <code>texnet.demo.student2@txstate.edu</code>.</p>
+  <a class="btn" href="https://YOUR-DOMAIN">Open the live app →</a>
+  -->
+  <div class="card live">
+    <h2>Live app</h2>
+    <p><span class="soon">Coming soon.</span> The 2-minute video above is recorded from the running app:
+       login, the ranked feed, Top vs Recent, and real-time chat.</p>
+  </div>
+
+  <div class="card">
+    <h2>My part: Samrakshyan Adhikari</h2>
+    <ul>
+      <li><b>Recommendation Service</b> (FastAPI + PostgreSQL/pgvector): ranks each student's Top feed by
+        <code>(0.65 × embedding similarity + 0.35 × tag overlap) × freshness</code>, with a reason for every post.</li>
+      <li><b>Embedding worker</b>: a job queue and background worker that turns posts and profiles into 384-number
+        vectors with the bge-small model (ONNX, no GPU).</li>
+      <li><b>Event sync</b>: the outbox + relay pattern with versioned, idempotent events, so no update is lost
+        between services.</li>
+      <li><b>Kubernetes</b>: deployed to GKE and autoscaled on CPU. Tested with 1,200 new posts: the worker
+        scaled out to 3 pods and back, every job done exactly once.</li>
+      <li><b>Reliability</b>: 1-second fallback to the Recent feed, migration locking, and a database connection
+        budget for the whole team.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Architecture</h2>
+    <p>Auth, Profile, Connection (with WebSocket chat), Content and Recommendation, each with its own database,
+       behind one gateway. Services talk over HTTP with internal keys and never read each other's databases.
+       Built by a team of 4.</p>
+  </div>
+</main>
+
+<footer>
+  Code: <a href="https://bitbucket.org/cs3398-nemoidians-f26/tex_net">bitbucket.org/cs3398-nemoidians-f26/tex_net</a>
+</footer>
+</body>
+</html>
